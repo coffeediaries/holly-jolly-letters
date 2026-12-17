@@ -15,6 +15,9 @@
                 font-style: normal;
                 font-display: swap;
             }
+            .basketville-text {
+                font-family: 'Libre Baskerville', serif;
+            }
             :root{
                 --bg: #e2a6ba;
                 --red: #821511;
@@ -31,6 +34,8 @@
                 margin: 0;
                 background: var(--bg);
                 overflow-x: hidden;
+                color: #fff;
+                padding-top: 10vh;
             }
             .scene {
                 position: relative;
@@ -53,7 +58,7 @@
             }
             .title.top {
                 top: 8%;
-                left: -10%;
+                left: 0%;
             }
             .title.bottom {
                 bottom: 9%;
@@ -160,6 +165,7 @@
             }
             .text p {
                 margin: 6px 0 0;
+                white-space: pre-wrap;
             }
             .inside {
                 position: absolute;
@@ -169,7 +175,81 @@
                 background: linear-gradient(160deg, #5e0f0b, #7a140f);
             }
             @media (prefers-reduced-motion: reduce) {
-                .flap, .letter { transition-duration: .01s !important; transition-delay: 0s !important; }
+                .flap, .letter, .item { transition-duration: .01s !important; transition-delay: 0s !important; }
+                .item .jig { animation: none !important; }
+            }
+            @property --p {
+                syntax: '<number>';
+                inherits: true;
+                initial-value: 0;
+            }
+            .item {
+                position: absolute;
+                z-index: 1;  
+                left: calc(var(--x) + var(--mx, 0%) * var(--p));
+                top:  calc(var(--y) + var(--my, 0%) * var(--p));
+                width: var(--w);
+                opacity: min(1, calc(var(--p) * 3));
+                transform:
+                    translate(calc(var(--dx) * (1 - var(--p))), calc(var(--dy) * (1 - var(--p))))
+                    rotate(calc(var(--r) * var(--p)))
+                    scale(calc(0.55 + 0.45 * var(--p)));
+                transition: --p .3s ease-in;        
+                will-change: transform;
+            }
+            .open .item {
+                --p: 1;
+                transition: --p .8s ease-out .7s;    
+            }
+            .item .jig {
+                display: block;
+                width: 100%;
+                transform-origin: center;
+            }
+            .item img {
+                display: block;
+                width: 100%;
+                height: auto;
+            }
+            .open .item:hover .jig {
+                animation: jiggle .45s ease-in-out;
+            }
+            .holly-clip {
+                position: absolute;
+                inset: 0;             
+                z-index: 1;            
+                clip-path: polygon(
+                    -100px -400px,
+                    calc(100% + 100px) -400px,
+                    calc(100% + 100px) 0,
+                    100% 0,
+                    100% 100%,
+                    0 100%,
+                    0 0 ,
+                    -100px 0
+                );
+            }
+            @keyframes jiggle {
+                0%, 100% { transform: rotate(0deg) scale(1); }
+                20% { transform: rotate(-6deg) scale(1.05); }
+                40% { transform: rotate(5deg) scale(1.05); }
+                60% { transform: rotate(-3deg) scale(1.03); }
+                80% { transform: rotate(2deg) scale(1.02); }
+            }
+            .cta {
+                text-align: center;
+                margin: 0 auto;
+                padding: 0 20px 40px;
+                font-size: 18px;
+            }
+            .cta a, .cta a:visited {
+                color: #8c1d4f;
+                text-decoration: none;
+            }
+            .cta a:hover {
+                color: #fff;
+                text-decoration: underline;
+            }
         </style>
     </head>
     <body>
@@ -179,22 +259,16 @@
             <div class="envelope-wrapper" role="button" tabindex="0" aria-label="Open the letter">
                 <div class="envelope">
                     <div class="inside"></div>
-                    <svg class="holly" viewBox="0 0 300 230" aria-hidden="true">
-                        <defs><path id="leaf" d="M0 0C10-15 28-15 40 0C28 15 10 15 0 0Z"/></defs>
-                        <g fill="#2f6b3a">
-                            <use href="#leaf" transform="translate(70 62) rotate(-115) scale(.9)"/>
-                            <use href="#leaf" transform="translate(72 64) rotate(-70)"/>
-                            <use href="#leaf" transform="translate(70 66) rotate(-160) scale(.8)"/>
-                            <use href="#leaf" transform="translate(232 66) rotate(-65) scale(.9)"/>
-                            <use href="#leaf" transform="translate(230 70) rotate(-15)"/>
-                            <use href="#leaf" transform="translate(232 62) rotate(-110) scale(.8)"/>
-                        </g>
-                        <g fill="#b3201a">
-                            <circle cx="68" cy="60" r="5"/><circle cx="75" cy="64" r="4.5"/>
-                            <circle cx="234" cy="64" r="5"/><circle cx="227" cy="68" r="4.5"/>
-                        </g>
-                    </svg>
-
+                    <div class="holly-clip">
+                        <div class="item" style="--x:75%; --y:-25%; --w:110px; --dx:-60px; --dy:100px; --r: -20deg">
+                            <div class="jig"><img src="holly.png" alt=""></div>
+                        </div>
+                    </div>
+                    <div class="holly-clip">
+                        <div class="item" style="--x:-15%; --y:-25%; --w:110px; --dx:60px; --dy:70px; --r: -20deg">
+                            <div class="jig"><img src="holly - Copy.png" alt=""></div>
+                        </div>
+                    </div>
                     <div class="letter">
                         <div class="text">
                             <strong>Dear xx,</strong>
@@ -213,7 +287,10 @@
 
             <h1 class="title bottom">Christmas</h1>
         </div>
-
+        <div style="height: 5vh;"></div>
+        <p class="cta basketville-text">
+            Want to create your own? <a href="index.html">Click Here!</a>
+        </p>
         <script>
             const wrapper = document.querySelector(".envelope-wrapper");
             const toggle = () => wrapper.classList.toggle("open");
@@ -221,6 +298,13 @@
             wrapper.addEventListener("keydown", (e) => {
                 if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
             });
+        </script>
+        <script>
+            const params = new URLSearchParams(window.location.search);
+            const to = (params.get("to") || "").trim();
+            const message = (params.get("message") || "").trim();
+            if (to) document.querySelector(".text strong").textContent = `Dear ${to},`;
+            if (message) document.querySelector(".text p").textContent = message;
         </script>
     </body>
 </html>
